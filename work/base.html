@@ -1,0 +1,146 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no"><title>Nightshift — Coral Bay</title>
+<style>
+*{box-sizing:border-box;user-select:none;touch-action:none}body{margin:0;overflow:hidden;background:#151123;color:white;font:700 14px Arial,sans-serif;letter-spacing:1px}body>canvas{display:block}section,.layer{position:fixed;inset:0;pointer-events:none}button,[data-key]{pointer-events:auto;color:white;cursor:pointer;font:inherit;border:none;letter-spacing:1.6px}button:hover{filter:brightness(1.25)}button:active{scale:.97}[hidden]{display:none!important}
+#menu{background:linear-gradient(#130f3399,transparent 37%,transparent 66%,#09051bfa);text-align:center}
+#menu header{position:absolute;top:8%;width:100%}.tag{font:bold clamp(11px,1vw,17px) Arial;letter-spacing:.43em;text-shadow:0 2px 6px #211939}.tag:before,.tag:after{content:'';display:inline-block;width:3vw;height:2px;background:#ff7848;vertical-align:middle;margin:0 1.2em}
+h1,h2,.num,.cta{font-family:'Arial Black',Arial,sans-serif;font-weight:1000;font-style:italic;letter-spacing:-.06em}h1{font-size:min(11vw,17vh);line-height:1;margin:1vh 0;transform:skew(-6deg) scaleX(1.07);filter:drop-shadow(0 5px #4e164d) drop-shadow(0 8px 18px #24113055)}
+h1 span{color:#ff672b;-webkit-text-stroke:.014em #ff9244}h1 i{font-size:.77em;letter-spacing:-.14em;margin-right:.19em;color:#6afaff}
+footer{position:absolute;bottom:4.7%;width:100%;display:grid;justify-items:center;gap:3.4vh}
+.cta{font-size:clamp(16px,2.4vh,30px);letter-spacing:.02em;min-width:16em;padding:.84em 1.9em;background:#ff5a24;clip-path:polygon(5% 0,100% 0,95% 100%,0 100%);text-shadow:0 1px 3px #8f302455}
+.cta small{margin-left:1.4em;font:700 11px Arial;letter-spacing:.12em}
+.controls{display:flex;gap:2vw;justify-content:center;align-items:center;font-size:clamp(10px,.92vw,16px);letter-spacing:.03em;flex-wrap:wrap}
+kbd{font:700 .93em Arial;border:1px solid #ffffff77;border-radius:4px;padding:.29em .53em;margin:0 .25em;background:#aa99ff1a}
+#sound,.sub{background:none;font-size:11px;padding:14px;letter-spacing:.14em}#sound{position:fixed;right:2%;top:2%;z-index:5;text-shadow:1px 1px 5px black}
+#pbBox{position:fixed;top:3.4%;left:3%;font-size:11px;letter-spacing:2px;text-align:left}#pb{display:block;font:italic 900 22px Arial;margin-top:3px}
+#hud{background:linear-gradient(#0b082798,transparent 23%,transparent 75%,#070417b0);text-shadow:1px 2px 6px #120f29aa;font-size:clamp(11px,1vw,17px)}
+#top{position:absolute;left:3%;top:5%;display:flex;align-items:center;gap:2.6vw}#top>div+div{border-left:2px solid #fff5;padding-left:2.4vw}
+.num{font-size:3em;line-height:1.15;letter-spacing:-.045em}#rank{font-size:4.8em}em{color:#59fff8;font-weight:900}#distance{height:5px;background:#ff632d}#map{position:absolute;bottom:4%;left:2%;width:min(24vw,28vh)}#dial{position:absolute;bottom:7%;right:4%;text-align:right;width:17em}#speed{font-size:6.9em;line-height:1}#track{height:12px;background:#28213e;transform:skew(-22deg);margin:7px 0}#fuel{height:100%}#ghost{position:absolute;right:3%;top:12%;font-size:.84em}
+#count,#toast,#warning{position:absolute;top:29%;width:100%;text-align:center;font-size:min(15vw,19vh);color:white}#toast,#warning{top:18%;font:italic 1000 1.65em Arial;color:#72ffff;text-shadow:0 2px 6px #1a1135}#warning{top:24%;font-size:1.35em}
+#damage{box-shadow:inset 0 0 11vw #ff331b}
+.modal p{line-height:1.55;padding:0 4vw;font-size:clamp(10px,1.8vh,17px)}.modal{background:#0d0826bd;backdrop-filter:blur(8px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:3vh;pointer-events:auto;z-index:4}
+h2{font-size:min(8vw,11vh);margin:0;text-transform:uppercase}#stats{font:italic 900 3.8vh Arial;color:#65ffff;white-space:pre}#splits{display:flex;gap:3vw;font-size:1.8vh}#splits b,#splits span{display:block;margin:6px}#splits b{font-size:1.45em}
+#touch{display:none;position:absolute;bottom:3%;width:100%;justify-content:space-between;padding:0 2%}#touch span,#touch button{display:inline-block;padding:16px 12px;border-radius:10px;background:#1a102f99;border:1px solid #fff6;margin:2px}#touch span:active{background:#ff6531}
+@media(pointer:coarse){#touch{display:flex}#dial,#map{bottom:20%;font-size:9px}.controls,.cta small{display:none}#sound{display:none}}
+@media(max-width:800px){#pbBox,#sound,#ghost{display:none}#menu header{top:11%}#hud{font-size:9px}#top{gap:1vw}#toast{top:23%}#warning{top:29%}.controls{gap:10px}.cta{min-width:13em}}
+#audioButtons{position:fixed;right:2%;top:1.6%;display:flex;z-index:6}#audioButtons button{position:static;display:block;font:700 11px Arial;letter-spacing:1px;text-shadow:1px 1px 4px #181226;background:transparent;padding:10px}
+@media(max-width:800px){#audioButtons button{padding:5px;font-size:9px}}
+body{font-variant-numeric:tabular-nums}
+#menu{background:linear-gradient(180deg,#0b0a2dd1,transparent 36%,transparent 66%,#080419f5),radial-gradient(ellipse at 50% 52%,transparent 51%,#13072c42)}
+#menu header{top:8.5%}
+h1{font-size:min(10.3vw,16vh);letter-spacing:-.08em;filter:drop-shadow(0 3px #502650) drop-shadow(0 7px 17px #20102bb3)}
+h1 span{padding-right:.27em;margin-right:-.27em;background:linear-gradient(#ffab56,#ff5c22 60%,#ff3841);background-clip:text;color:transparent;-webkit-text-stroke:.008em #ff9850}
+h1 i{color:#69fcff;filter:drop-shadow(0 0 12px #61ffff65)}
+.cta{background:linear-gradient(102deg,#ff7835,#ff4725 74%,#f93541);padding:.92em 2.2em;transition:filter .18s,scale .18s;border-top:2px solid #ffc388}
+.cta:hover{scale:1.04}
+#audioButtons{background:linear-gradient(105deg,transparent 3%,#100c2b85 3%);padding:0 6px 0 15px}
+#audioButtons button:hover,.sub:hover{color:#6bfbff}
+#hud{background:linear-gradient(180deg,#090a26a6,transparent 21%,transparent 71%,#05041d94),radial-gradient(ellipse,transparent 52%,#09052345)}
+#distance{background:linear-gradient(90deg,#ff4b37,#ff9d59);height:4px;box-shadow:0 1px 9px #ff5f3277}
+#top{top:4.7%;left:2.5%;gap:0;align-items:stretch}
+#top>div:first-child{padding:.44em 1.65em .52em 1.18em;background:linear-gradient(110deg,#ff782e,#ff3535);clip-path:polygon(13% 0,100% 0,86% 100%,0 100%);display:flex;align-items:center;font-size:.95em}
+#rank{margin-right:.16em;line-height:1;font-size:4.6em}
+#top>div+div{margin-left:-1.22em;background:linear-gradient(100deg,#0e0e2eeb,#110f31a1);border:0;clip-path:polygon(7% 0,100% 0,93% 100%,0 100%);padding:.7em 2.25em .66em 2.15em}
+#sector{font-size:.84em;color:#cecce5;letter-spacing:.18em}
+#timer{font-size:2.5em;margin:.06em 0}
+#top em{font-size:.9em}
+#warning,#toast{left:50%;width:max-content;transform:translateX(-50%);background:linear-gradient(105deg,#0b0c2ae3,#19102dbb);clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);padding:.52em 1.5em;font-size:1.23em;letter-spacing:.035em}
+#warning{top:15%;border-bottom:2px solid currentColor}
+#toast{top:7%;color:#70fff7}
+#warning:empty,#toast:empty{display:none}
+#map{filter:drop-shadow(0 3px 6px #000b);bottom:3.5%;left:2.6%;width:min(22vw,26vh)}
+#dial{right:3.6%;bottom:5.7%;width:17em}
+#speed{font-size:6.25em;letter-spacing:-.068em;margin-right:.09em}
+#speedRow{display:flex;align-items:baseline;justify-content:flex-end;gap:.22em}
+#speedRow small{font-size:.94em;letter-spacing:.13em;color:#d4d7f0}
+#track,#meter{transform:skew(-22deg);mask-image:repeating-linear-gradient(90deg,black 0 4%,transparent 4% 5%);background:#d7e5ff45}
+#meter{height:5px;margin:9px 0 2px}
+#rpm{background:linear-gradient(90deg,#fff 60%,#ff8962 85%,#ff4a24);height:100%}
+#track{height:1.02em;margin:.44em 0 .58em}
+#nitroLabel{display:flex;justify-content:space-between;font-size:1em;font-style:italic;letter-spacing:.135em;color:#71feff}
+#fuel{box-shadow:0 0 12px #23fffe}
+#ghost{top:13.6%;font-size:.77em;letter-spacing:.18em;color:#7affee}
+
+@media(max-width:850px){#top{font-size:8px}#warning{top:23%}#toast{top:15%}#audioButtons button{font-size:8px}#dial{font-size:9px}}
+@media(max-width:560px){#top{top:7%}#top>div+div{padding-right:1.6em}#dial{font-size:7.5px}#toast{top:20%}#warning{top:26%}.tag{letter-spacing:.18em;font-size:10px}}
+@media(pointer:coarse){#dial,#map{bottom:19%}}
+#menu{background:linear-gradient(180deg,#0b0c3694,transparent 39%,transparent 68%,#060827ef),radial-gradient(ellipse at 50% 48%,transparent 62%,#12224455)}
+h1{filter:drop-shadow(0 4px #110f35) drop-shadow(0 3px #ff5b50) drop-shadow(0 8px 15px #16133a88);letter-spacing:-.072em}
+h1 span{background:linear-gradient(#ffbd53 7%,#ff6327 55%,#ff334d 57%);background-clip:text}
+h1 i{color:#56fbfd}
+#menu header{top:7.6%}
+.tag{color:#fffbeb}
+.tag:before,.tag:after{background:#ff9862}
+.cta{box-shadow:inset 0 -4px #cc2b42;background:linear-gradient(107deg,#ff7430 0 70%,#ff4a30 70% 88%,#ff8453 88% 90%,#ff4a30 90% 92%,#ff9460 92% 93%,#ff4a30 93%);padding:1em 2.45em 1em 1.75em}
+
+#heroPanel{position:absolute;left:0;top:24%;width:clamp(185px,24vw,420px);aspect-ratio:3.85;transform:translateX(-104%);opacity:0;transition:opacity .15s,transform .28s cubic-bezier(.16,.76,.19,1);clip-path:polygon(0 14%,100% 0,85% 85%,0 100%);background:#66ffff}
+#heroPanel.active{opacity:1;transform:translateX(0)}
+#heroPanel img,#resultArt img{display:block;width:100%;height:100%;object-fit:cover;object-position:48% 37%}
+#heroPanel img{position:absolute;inset:3px 0;clip-path:inherit;height:calc(100% - 6px)}
+#resultArt{width:min(72vw,690px);height:min(19vh,162px);transform:rotate(-2deg);clip-path:polygon(5% 0,100% 0,95% 100%,0 100%);border-block:3px solid #61fbfd}
+#result{gap:2.2vh;background:linear-gradient(120deg,#0c1036e0,#17102de8)}
+#result h2{font-size:min(7vw,9vh);text-shadow:3px 4px #f3424c}
+#top>div:first-child{background:linear-gradient(110deg,#ff7938,#ff4438 80%,#ffc568 80% 83%,#fc3539 83%)}
+#dial{filter:drop-shadow(0 3px 2px #0f112c66)}
+#track{height:.93em}
+#warning{font-style:italic;letter-spacing:.06em}
+#count{filter:drop-shadow(0 4px #131536) drop-shadow(0 4px #ff4c36)}
+@media(max-height:500px){#resultArt{display:none}}
+@media(max-width:750px),(prefers-reduced-motion:reduce){#heroPanel{display:none}}
+footer{bottom:3.5%;gap:2.1vh}
+#menuRow{display:flex;align-items:stretch;gap:14px}
+#chooseMap{display:flex;align-items:center;gap:12px;padding:0 18px;font-size:clamp(10px,1.52vh,16px);background:#100f30ed;transform:skew(-11deg);border:1px solid #ffffff55}
+#chooseMap b{color:#65f9ff}
+#chooseMap:hover{border-color:#65f9ff}
+#routes{background:#070b24cf;gap:2.1vh}
+#routes h2{font-size:min(7vw,7.6vh);letter-spacing:-.05em}
+#cards{display:flex;gap:2.8vw}
+#cards button{--c:#ff8457;position:relative;background:linear-gradient(155deg,#252647ed,#121130eb);padding:2.4vh 2vw;border:2px solid #ffffff32;width:min(36vw,45vh);text-align:left;display:flex;flex-direction:column;gap:1.35vh;transition:border-color .15s,transform .15s}
+#cards #course1{--c:#61f6ff}
+#cards button[aria-pressed=true]{border-color:var(--c)}
+#cards button[aria-pressed=true]:after{content:'✓';color:var(--c);position:absolute;right:7%;top:3%;font-size:2.8vh}
+#cards button:hover,#cards button:focus-visible{border-color:white;transform:translateY(-4px)}
+#cards small,#cards div{font-size:clamp(9px,1.56vh,17px);letter-spacing:.06em}
+#cards small{color:var(--c)}
+#cards strong{font:italic 1000 min(3vw,4.2vh) Arial;letter-spacing:-.05em}
+#cards svg{height:25vh;width:100%;filter:drop-shadow(0 0 6px #9fbaff33)}
+#cards .profile{height:6vh}
+#routes .sub{border:1px solid #ffffff77;min-width:12em;padding:1.4vh}
+@media(max-width:750px){#menuRow{flex-direction:column;gap:5px}#chooseMap{padding:6px;justify-content:center}#cards button{width:45vw}#cards strong{font-size:4.6vw}#cards small,#cards div{font-size:min(2.6vw,1.65vh)}#cards svg{height:19vh}}
+@media(max-height:520px) and (orientation:landscape){#menuRow{flex-direction:row}#cards svg{height:18vh}#cards button{width:36vw}#cards small,#cards div{font-size:10px}}
+#chooseMap{padding:1.04em 2em;min-width:24em;justify-content:space-between}
+@media(max-height:550px){#menu header{top:7%}footer{gap:1.5vh}.cta{font-size:13px;padding:.68em 2em}#chooseMap{padding:.52em 1em}}
+#resolution{color:#7dfaff}
+body:has(#menu[hidden]):has(#pause[hidden]) #audioButtons #resolution{display:none}
+</style><img id="pilotSrc" hidden src="data:image/png;base64,__PILOT__">
+<section id="menu"><div id="pbBox">BESTZEIT <b id="pb"></b></div><header><div class="tag" id="courseTitle">CORAL BAY · EXPERT &nbsp; / &nbsp; 2,19 KM</div><h1><i>///</i>NIGHT<span>SHIFT</span></h1></header>
+<footer><div id="menuRow"><button id="chooseMap" data-do="listTracks"><b>STRECKE</b><span id="routeName"></span> ▾</button></div><button class="cta" data-do="start">RENNEN STARTEN <small>ENTER ↵</small></button><div class="controls" id="controlsSolo"><div><kbd>W A S D</kbd> / <kbd>↑ ← ↓ →</kbd> Fahren</div><div><kbd>Leertaste</kbd> Drift</div><div><kbd>V</kbd> Nitro</div></div></footer></section>
+<section class="modal" id="routes" hidden><h2>Strecke wählen</h2><div id="cards"><button id="course0" data-do="coral"></button><button id="course1" data-do="summit"></button></div><button class="sub" data-do="closeTracks">ZURÜCK</button></section><section id="hud" hidden><div class="layer" id="damage"></div><div id="heroPanel"></div><div id="distance"></div><div id="top"><div><b id="rank" class="num">6</b> / 6</div><div><div id="sector"></div><div class="num" id="timer"></div><em>BESTE &nbsp; <span id="best"></span></em></div></div><button class="sub" style="position:absolute;right:2%;top:6.5%" data-do="pause">Ⅱ PAUSE</button><div id="ghost"></div>
+<canvas id="map" width="400" height="440"></canvas><div id="dial"><div id="angle" style="color:#67ffeb;font-size:1.35em;font-style:italic"></div><div id="driftProgress" hidden style="height:5px;background:#ffffff42;transform:skew(-22deg);margin:7px 0 0 auto;width:75%"><div id="driftBar" style="height:100%;background:#ffbf59"></div></div><div id="meter"><div id="rpm"></div></div><div id="speedRow"><span class="num" id="speed"></span><small>KM/H</small></div><div id="track"><div id="fuel"></div></div><div id="nitroLabel"><em>V &nbsp; / &nbsp; NITRO</em><b id="pct"></b></div></div><div class="num" id="count"></div><div id="toast"></div><div id="warning"></div>
+<div id="touch"><div><span data-key="ArrowLeft">◀</span><span data-key="ArrowRight">▶</span><button data-do="pause">Ⅱ</button></div><div><span data-key="KeyV">N₂O</span><span data-key="Space">DRIFT</span><span data-key="KeyS">STOP</span><span data-key="KeyW">GAS</span></div></div></section>
+<div id="audioButtons"><button id="resolution" data-do="toggleResolution">GRAFIK · SCHARF</button><button id="sound" data-do="toggle">EFFEKTE AN</button></div>
+<section class="modal" hidden id="pause"><h2>Pause</h2><p>Leertaste halten und einlenken. Gegenlenken verkleinert den Driftwinkel.<br>Zum Abfangen die Leertaste loslassen. Nach 1,2 Sekunden Drift gibt es automatisch einen kurzen Schub.<br>Türkise Pfeile laden Nitro. Bei freier Ausfahrt geben sie zusätzlich Schub.<br><br>Gamepad · Linker Stick lenkt · RT Gas · LT Bremse · X Drift · A Nitro · Start Pause</p><button class="cta" data-do="pause">WEITER</button><button class="sub" data-do="start">NEUSTART</button><button class="sub" data-do="home">HAUPTMENÜ</button></section>
+<section class="modal" hidden id="result"><div id="resultArt"></div><h2 id="headline"></h2><div id="stats"></div><div id="splits"></div><span id="storage"></span><button class="cta" data-do="start">NOCH MAL <small>ENTER ↵</small></button><button class="sub" data-do="home">HAUPTMENÜ</button></section>
+<script>/*THREE*/</script><script>/*GAME*/</script></html>
+<!--
+Three.js MIT License
+Copyright (c) 2010-2023 Three.js Authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+
